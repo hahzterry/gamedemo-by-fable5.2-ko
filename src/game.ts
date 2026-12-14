@@ -1,3 +1,4 @@
+import { installTouch, touchDevice } from './core/touch';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -65,7 +66,7 @@ export class Game {
   private sizeKey = '';
 
   constructor(mount: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: !touchDevice(), powerPreference: touchDevice() ? 'low-power' : 'high-performance' });
     this.quality = detectQuality(this.renderer.getContext());
     this.q = QUALITY[this.quality];
     this.renderer.shadowMap.enabled = this.q.shadow > 0;
@@ -73,7 +74,7 @@ export class Game {
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     mount.appendChild(this.renderer.domElement);
     this.input = new Input(this.renderer.domElement);
-    this.input.allowLock = !location.search.includes('nolock');
+    this.input.allowLock = !touchDevice() && !location.search.includes('nolock');
 
     this.terrain = new Terrain();
     this.scene.add(this.terrain.mesh);
@@ -96,6 +97,7 @@ export class Game {
     this.world = new World(this, st);
     this.props.scatter();
     this.hud = new Hud(this);
+    installTouch(this);
 
     if (this.q.bloom) {
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.q.msaa });
@@ -126,7 +128,7 @@ export class Game {
     this.slowT = 1.3;
     this.combat.counterT = 4;
     this.party.cur.energy = Math.min(100, this.party.cur.energy + 10);
-    this.hud.banner('완벽 회피 · 반격 피해 증가', '#bfe9ff');
+    this.hud.banner('Perfect dodge · Counter damage boosted', '#bfe9ff');
     this.sfx.perfect();
     this.fx.ring(this.player.pos, 0.3, 3.2, 0.45, '#ffffff');
   }
@@ -146,7 +148,7 @@ export class Game {
     this.player.stamina = this.player.staminaMax;
     this.warp(w ? w.pos.x + 1.8 : POI.start.x, w ? w.pos.z + 1.8 : POI.start.z);
     this.hud.fade(1.4);
-    this.hud.toast('파티가 전멸해 가장 가까운 거점에서 재정비했습니다');
+    this.hud.toast('Party defeated. Regrouped at the nearest waypoint.');
   }
   private eat() {
     const m = this.party.cur;
@@ -210,7 +212,9 @@ export class Game {
 
   private tick = () => {
     requestAnimationFrame(this.tick);
-    const now = performance.now(), real = Math.min(0.05, (now - this.last) / 1000);
+    const now = performance.now();
+    if (this.quality === 'low' && now - this.last < 30) return;
+    const real = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.fps += (1 / Math.max(real, 0.001) - this.fps) * 0.05;
     this.frame(real, true);

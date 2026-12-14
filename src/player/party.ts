@@ -19,14 +19,14 @@ export interface CharDef {
 }
 
 export const CHARS: Record<CharId, CharDef> = {
-  claude: { id: 'claude', hair: '#ee6f2a', name: '클로드걸', title: '새벽의 서기', elem: 'blaze', hp: 1000, atk: 104, defn: 52, kit: KITS.claude, hold: { armL: [0.5, 0.12], foreL: 1.75 }, holdMask: ['armL', 'foreL'], blurb: '원거리 · 책에서 햇살을 쏟아내고, 넓은 범위 폭격과 파티 회복에 강합니다.' },
-  gpt: { id: 'gpt', hair: '#f1eefb', name: 'GPT걸', title: '하얀 빛의 용족', elem: 'radiance', hp: 1250, atk: 96, defn: 70, kit: KITS.gpt, wings: true, blurb: '근접 · 용의 발톱과 꼬리로 사방을 휩씁니다. 용 날개가 있어 활강 시 스태미나가 덜 듭니다.' },
-  deepseek: { id: 'deepseek', hair: '#27398f', name: '딥시크걸', title: '심해의 메이드', elem: 'tide', hp: 1150, atk: 88, defn: 60, kit: KITS.deepseek, blurb: '원거리 · 파티의 힐러. 물방울이 적중하면 좁은 범위로 터집니다.' },
-  glm: { id: 'glm', hair: '#1b1b24', name: 'GLM걸', title: '잠자는 여우', elem: 'shade', hp: 950, atk: 108, defn: 48, kit: KITS.glm, blurb: '근접 · 공격 속도가 가장 빠르고, 순식간에 뒤를 잡아 적을 잠재웁니다.' },
-  kimi: { id: 'kimi', hair: '#e9ebfa', name: '키미걸', title: '달빛의 피리 연주자', elem: 'frost', hp: 980, atk: 100, defn: 50, kit: KITS.kimi, hold: { armR: [0.35, 0.15], foreR: 1.25 }, holdMask: ['armR', 'foreR'], blurb: '원거리 · 음표의 탄속이 가장 빠릅니다. 달빛 영역은 적을 느리게 하고 아군을 강화합니다.' },
-  qwen: { id: 'qwen', hair: '#7a72e2', name: 'Qwen걸', title: '천리의 부채', elem: 'gale', hp: 1050, atk: 98, defn: 56, kit: KITS.qwen, hold: { armR: [0.6, 0.1], foreR: 1.6 }, holdMask: ['armR', 'foreR'], blurb: '중거리 · 부채로 바람 칼날을 날리고, 흩어진 적을 한곳에 모으는 데 강합니다.' },
-  gemini: { id: 'gemini', hair: '#5b7af2', name: '제미나이걸', title: '쌍둥이별 고양이', elem: 'astral', hp: 920, atk: 106, defn: 46, kit: KITS.gemini, blurb: '근접 · 민첩한 돌격형. 별 도약의 쿨다운이 매우 짧고 유성우가 넓은 지역을 덮습니다.' },
-  grok: { id: 'grok', hair: '#f2d27c', name: '그록걸', title: '천둥의 심판', elem: 'volt', hp: 1300, atk: 112, defn: 66, kit: KITS.grok, hold: { armR: [0.3, 0.3], foreR: 1.5, armL: [0.1, 0.2], foreL: 0.4 }, holdMask: ['armR', 'foreR'], blurb: '근접 · 거대 도끼는 느리지만 범위가 넓고 피해가 크며, 적의 동작을 끊는 데 가장 강합니다.' },
+  claude: { id: 'claude', hair: '#261915', name: 'Amari', title: 'Dawn Scribe', elem: 'blaze', hp: 1000, atk: 104, defn: 52, kit: KITS.claude, hold: { armL: [0.5, 0.12], foreL: 1.75 }, holdMask: ['armL', 'foreL'], blurb: 'Ranged solar magic, wide area attacks and party healing.' },
+  gpt: { id: 'gpt', hair: '#32201e', name: 'Kaiya', title: 'Light Dragon', elem: 'radiance', hp: 1250, atk: 96, defn: 70, kit: KITS.gpt, wings: true, blurb: 'Melee dragon claws and tail; wings reduce gliding stamina use.' },
+  deepseek: { id: 'deepseek', hair: '#17141d', name: 'Nyla', title: 'Deep Sea Guardian', elem: 'tide', hp: 1150, atk: 88, defn: 60, kit: KITS.deepseek, blurb: 'Ranged party healer with small area water attacks.' },
+  glm: { id: 'glm', hair: '#1d1725', name: 'Nyx', title: 'Dream Fox', elem: 'shade', hp: 950, atk: 108, defn: 48, kit: KITS.glm, blurb: 'Fast melee assassin who flanks enemies and puts them to sleep.' },
+  kimi: { id: 'kimi', hair: '#3b241e', name: 'Saniyah', title: 'Moonlight Musician', elem: 'frost', hp: 980, atk: 100, defn: 50, kit: KITS.kimi, hold: { armR: [0.35, 0.15], foreR: 1.25 }, holdMask: ['armR', 'foreR'], blurb: 'Ranged music projectiles; moonlight slows enemies and buffs allies.' },
+  qwen: { id: 'qwen', hair: '#201817', name: 'Zuri', title: 'Wind Dancer', elem: 'gale', hp: 1050, atk: 98, defn: 56, kit: KITS.qwen, hold: { armR: [0.6, 0.1], foreR: 1.6 }, holdMask: ['armR', 'foreR'], blurb: 'Mid-range wind blades and strong enemy grouping.' },
+  gemini: { id: 'gemini', hair: '#302039', name: 'Nova', title: 'Twin Star', elem: 'astral', hp: 920, atk: 106, defn: 46, kit: KITS.gemini, blurb: 'Agile melee striker with rapid dashes and wide meteor attacks.' },
+  grok: { id: 'grok', hair: '#291a15', name: 'Jazlyn', title: 'Thunder Judge', elem: 'volt', hp: 1300, atk: 112, defn: 66, kit: KITS.grok, hold: { armR: [0.3, 0.3], foreR: 1.5, armL: [0.1, 0.2], foreL: 0.4 }, holdMask: ['armR', 'foreR'], blurb: 'Heavy melee axe with wide damage and strong interruption.' },
 };
 
 export class Member {
@@ -78,7 +78,7 @@ export class Party {
     if (up) {
       this.recalc();
       for (const m of this.members) if (m.alive) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.3);
-      this.g.hud.banner(`파티 레벨 업  Lv.${this.level}`, '#ffe08a');
+      this.g.hud.banner(`Party level up  Lv.${this.level}`, '#ffe08a');
       this.g.sfx.levelUp();
       this.g.fx.pillar(this.g.player.pos, 1.2, 8, 0.9, '#ffe08a');
     }

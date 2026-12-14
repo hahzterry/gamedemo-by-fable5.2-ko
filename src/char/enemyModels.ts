@@ -46,10 +46,10 @@ export function buildGrunt(): CharModel {
   b.add('spine', box(0.24, 0.16, 0.17), pale, 'cloth', [0.03, 0.06, 0]);
   b.add('chest', box(0.4, 0.26, 0.22), dark, 'cloth', [-0.015, 0.12, 0]);
   b.add('chest', box(0.31, 0.15, 0.02), '#0b101c', 'cloth', [-0.015, 0.13, 0.112]);
-  ['锟', '斤', '拷'].forEach((c, i) => b.decal('chest', 'c' + i, glyph(c, term), 0.1, [-0.115 + i * 0.1, 0.13, 0.126]));
+  ['E', 'R', 'R'].forEach((c, i) => b.decal('chest', 'c' + i, glyph(c, term), 0.1, [-0.115 + i * 0.1, 0.13, 0.126]));
   b.add('chest', box(0.4, 0.022, 0.225), cyan, 'glow', [0.035, 0.215, 0]);
   b.add('chest', box(0.4, 0.022, 0.225), mag, 'glow', [-0.06, 0.03, 0]);
-  ['烫', '屯'].forEach((c, i) => b.decal('chest', 'b' + i, glyph(c, term), 0.12, [-0.08 + i * 0.13, 0.13, -0.113], [0, Math.PI, 0]));
+  ['0', '1'].forEach((c, i) => b.decal('chest', 'b' + i, glyph(c, term), 0.12, [-0.08 + i * 0.13, 0.13, -0.113], [0, Math.PI, 0]));
   // 头：一块「豆腐块」，正面是无法显示的字符
   b.add('head', box(0.22, 0.22, 0.22), pale, 'cloth', [0, 0.1, 0]);
   b.decal('head', 'face', tofuFace, 0.2, [0, 0.1, 0.112]);
@@ -97,8 +97,8 @@ function pageLines(g: G2) {
 function coverLabel(g: G2) {
   g.fillStyle = '#fbfaf5'; g.fillRect(-0.5, -0.3, 1, 0.6);
   g.strokeStyle = '#8a6a20'; g.lineWidth = 0.03; g.strokeRect(-0.47, -0.27, 0.94, 0.54);
-  text(g, '최종본_v37', 30, '#3a3020', -14);
-  text(g, '9999 페이지', 34, '#c8323c', 26);
+  text(g, 'FINAL_v37', 30, '#3a3020', -14);
+  text(g, '9999 pages', 34, '#c8323c', 26);
 }
 /** 红色角标 */
 function badge(g: G2) {

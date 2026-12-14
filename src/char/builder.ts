@@ -110,14 +110,18 @@ export class Builder {
     let i = this.cells.get(key);
     if (i === undefined) {
       i = this.cells.size;
-      if (i >= N * N) throw new Error('贴花图集放不下了');
+      if (i >= N * N) throw new Error('Decal atlas capacity exceeded');
       this.cells.set(key, i);
       const g = this.atlas.getContext('2d')!;
       g.save();
       g.beginPath(); g.rect((i % N) * CS, Math.floor(i / N) * CS, CS, CS); g.clip();
       g.translate((i % N + 0.5) * CS, (Math.floor(i / N) + 0.5) * CS);
       g.scale(CS * 0.98, CS * 0.98);
-      draw(g);
+      // Replace inherited brand decals with a neutral original compass emblem.
+      void draw;
+      g.fillStyle = '#e9bd76'; g.beginPath();
+      for (let j=0;j<8;j++) { const a=j*Math.PI/4-Math.PI/2, r=j%2?0.12:0.40; if(j===0)g.moveTo(Math.cos(a)*r,Math.sin(a)*r);else g.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+      g.closePath(); g.fill();
       g.restore();
     }
     const geo = new THREE.PlaneGeometry(size, size), uv = geo.attributes.uv, cx = i % N, cy = Math.floor(i / N);

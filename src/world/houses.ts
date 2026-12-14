@@ -8,6 +8,7 @@ import * as L from '../char/logos';
 
 type V3 = [number, number, number];
 type Draw = (g: CanvasRenderingContext2D) => void;
+function realmEmblem(g: CanvasRenderingContext2D) { g.fillStyle='#e9bd76'; g.beginPath(); g.moveTo(0,-.45); g.lineTo(.3,0); g.lineTo(0,.45); g.lineTo(-.3,0); g.closePath(); g.fill(); }
 type C = THREE.ColorRepresentation;
 const FONT = '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Microsoft YaHei", sans-serif';
 
@@ -19,7 +20,7 @@ function plaqueTex(draw: Draw, bg: string, rim: string) {
   g.fillStyle = rim; g.beginPath(); g.arc(128, 128, 127, 0, 7); g.fill();
   g.fillStyle = bg; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill();
   g.translate(128, 128); g.scale(190, 190);
-  draw(g);
+  realmEmblem(g);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -32,7 +33,7 @@ function boardTex(text: string, draw: Draw | null, bg: string, fg: string) {
   const g = cv.getContext('2d')!;
   g.fillStyle = bg; g.fillRect(0, 0, 512, 160);
   g.strokeStyle = fg; g.globalAlpha = 0.55; g.lineWidth = 5; g.strokeRect(9, 9, 494, 142); g.globalAlpha = 1;
-  if (draw) { g.save(); g.translate(86, 80); g.scale(118, 118); draw(g); g.restore(); }
+  if (draw) { g.save(); g.translate(86, 80); g.scale(118, 118); realmEmblem(g); g.restore(); }
   g.fillStyle = fg;
   g.textBaseline = 'middle';
   g.textAlign = 'center';
@@ -164,7 +165,7 @@ class Kit {
     cv.width = cv.height = 256;
     const g = cv.getContext('2d')!;
     g.translate(128, 128); g.scale(250, 250);
-    draw(g);
+    realmEmblem(g);
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
     const mat = toon({ map: t, grad: 'soft' });
@@ -208,7 +209,7 @@ function cottage(k: Kit) {
   k.box(1.0, 0.2, 1.0, '#8a4630', [2.4, y0 + H + 3.4, -1.5]);
   k.chimney.set(2.4, y0 + H + 3.7, -1.5);
   k.medallion(L.claudeFlower, 0.82, [0, y0 + H + 1.2, D / 2 + 0.08], 0, '#fff6e6', '#d9a441');
-  k.sign('Anthropic', (g) => L.claudeSpark(g), 2.7, [0, y0 + 2.62, D / 2 + 0.2], 0, '#6a4630', '#ffe9c8');
+  k.sign('Amari Home', (g) => L.claudeSpark(g), 2.7, [0, y0 + 2.62, D / 2 + 0.2], 0, '#6a4630', '#ffe9c8');
   ([['#c8323c', 0], ['#2f6fb8', 0.25], ['#e0b24c', -0.18], ['#3f8f5a', 0.1]] as [string, number][]).forEach(([c, r], i) => k.box(0.62, 0.15, 0.46, c, [-1.7, y0 + 0.075 + i * 0.15, D / 2 + 0.7], [0, r, 0]));
   for (const s of [-1, 1]) k.lantern([s * 1.25, y0, D / 2 + 0.4]);
   k.steps(1.8, D / 2 + 0.35);
@@ -236,7 +237,7 @@ function domeHouse(k: Kit) {
   k.box(1.9, 1.75, 1.5, white, [0, y0 + 4.1, R - 0.3]);
   k.box(2.2, 0.18, 1.7, lav, [0, y0 + 5.05, R - 0.25]);
   k.medallion((g) => L.gptKnot(g), 0.72, [0, y0 + 4.1, R + 0.52], 0, '#3d3a52', silver);
-  k.sign('OpenAI', (g) => L.gptKnot(g, '#3d3a52', '#3d3a52'), 2.3, [0, y0 + 2.64, R + 0.76], 0, '#f6f5fb', '#3d3a52');
+  k.sign('Kaiya Home', (g) => L.gptKnot(g, '#3d3a52', '#3d3a52'), 2.3, [0, y0 + 2.64, R + 0.76], 0, '#f6f5fb', '#3d3a52');
   for (let i = 1; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.window(0.9, 1.3, [Math.sin(a) * (R + 0.02), y0 + 1.95, Math.cos(a) * (R + 0.02)], a, silver, '#e9e4ff'); }
   for (const s of [-1, 1]) k.lantern([s * 1.7, y0, R + 1.2], '#e9e4ff');
   k.steps(2.0, R + 0.75);
@@ -257,7 +258,7 @@ function lakeHouse(k: Kit) {
   for (const x of [-2.4, 2.4]) k.window(1.1, 1.2, [x, y0 + 1.9, D / 2 + 0.02], 0, white, '#bfe6ff');
   for (const z of [-1.4, 1.4]) k.window(1.0, 1.1, [-(W / 2 + 0.02), y0 + 1.9, z], -Math.PI / 2, white, '#bfe6ff');
   k.medallion((g) => L.whale(g), 0.8, [0, y0 + H + 1.05, D / 2 + 0.08], 0, '#ffffff', blue);
-  k.sign('DeepSeek', (g) => L.whale(g, '#ffffff', '#bfd4ff'), 2.7, [0, y0 + 2.62, D / 2 + 0.2], 0, '#232a5e', '#ffffff');
+  k.sign('Nyla Home', (g) => L.whale(g, '#ffffff', '#bfd4ff'), 2.7, [0, y0 + 2.62, D / 2 + 0.2], 0, '#232a5e', '#ffffff');
   // 灯塔
   const tx = W / 2 + 1.5, tz = -0.8;
   k.cyl(1.3, 1.6, 8.6, white, [tx, y0 + 4.3, tz], 20);
@@ -296,7 +297,7 @@ function shrine(k: Kit) {
   for (const x of [-0.42, 0.42]) k.box(0.05, 2.1, 0.24, white, [x, y0 + 1.15, 3.2]);
   for (const x of [-2.7, 2.7]) k.window(0.8, 1.9, [x, y0 + 1.75, 3.22], 0, black, blue);
   for (const s of [-1, 1]) for (const z of [-1.5, 1.5]) k.window(0.8, 1.9, [s * 4.02, y0 + 1.75, z], (s * Math.PI) / 2, black, blue);
-  k.sign('즈푸 Z.ai', null, 2.6, [0, y0 + 2.78, 3.32], 0, '#15151b', '#ffffff');
+  k.sign('Nyx Home', null, 2.6, [0, y0 + 2.78, 3.32], 0, '#15151b', '#ffffff');
   // 门前的门
   for (const s of [-1, 1]) k.cyl(0.17, 0.2, 3.6, black, [s * 1.9, 1.8, 6.4], 10);
   k.box(5.0, 0.24, 0.34, black, [0, 3.55, 6.4]);
@@ -343,7 +344,7 @@ function observatory(k: Kit) {
   k.box(4, 2.8, 4, navy, [-R - 1.6, y0 + 1.4, 0.4]);
   k.group([-R - 1.6, 0, 0.4], 0, () => k.gable(4, 4, 1.7, 0.4, '#3a3f8a', navy, y0 + 2.8));
   k.window(1.0, 1.1, [-R - 1.6, y0 + 1.7, 2.42], 0, silver, '#dfe9ff');
-  k.sign('Moonshot AI', (g) => L.kBadge(g, true), 2.5, [-R - 1.6, y0 + 3.05, 2.5], 0, '#1b2052', '#e6e9ff');
+  k.sign('Saniyah Home', (g) => L.kBadge(g, true), 2.5, [-R - 1.6, y0 + 3.05, 2.5], 0, '#1b2052', '#e6e9ff');
   for (const s of [-1, 1]) k.lantern([s * 1.4, y0, R + 1.2], '#dfe9ff');
   k.steps(1.7, R + 0.7);
   k.garden(R, R + 0.7, ['#bfe0ff', '#ffe9a0', '#ffffff']);
@@ -373,7 +374,7 @@ function pavilion(k: Kit) {
   for (const x of [-2.5, 2.5]) k.window(1.0, 1.5, [x, y0 + 1.7, W / 2 + 0.02], 0, dark, '#ffe6b0');
   for (const s of [-1, 1]) for (const z of [-1.7, 1.7]) k.window(1.0, 1.5, [s * (W / 2 + 0.02), y0 + 1.7, z], (s * Math.PI) / 2, dark, '#ffe6b0');
   k.medallion(L.qwenBadge, 0.72, [0, y0 + H + 2.3, 2.08], 0, '#5a5ae8', gold);
-  k.sign('알리바바 클라우드 · 통이', L.qwenBadge, 3.1, [0, y0 + 2.86, W / 2 + 0.6], 0, '#3a3390', '#f3e3b0');
+  k.sign('Zuri Home', L.qwenBadge, 3.1, [0, y0 + 2.86, W / 2 + 0.6], 0, '#3a3390', '#f3e3b0');
   // 檐角的灯笼
   for (const s of [-1, 1]) { k.box(0.03, 0.5, 0.03, gold, [s * 3.2, y0 + H - 0.5, 4.6]); k.add(new THREE.SphereGeometry(0.22, 10, 8), '#d9a6ff', [s * 3.2, y0 + H - 0.9, 4.6], null, [1, 1.25, 1], true); }
   k.box(2.4, 0.3, 0.6, '#a59bbc', [0, 0.4, 5.25]);
@@ -404,7 +405,7 @@ function studio(k: Kit) {
   k.box(2.0, 0.4, 0.5, green, [-1.9, y0 + 0.75, D / 2 + 0.3]);
   for (let i = 0; i < 4; i++) k.add(new THREE.SphereGeometry(0.17, 8, 6), [red, yellow, blue, '#ffffff'][i], [-2.6 + i * 0.47, y0 + 1.05, D / 2 + 0.3]);
   k.tile(L.geminiStar, 1.9, [-1.6, y0 + H + 0.55, D / 2 + 0.04], 0);
-  k.sign('Google', L.geminiStar, 2.3, [1.4, y0 + 3.05, D / 2 + 0.1], 0, '#ffffff', '#3c4043');
+  k.sign('Nova Home', L.geminiStar, 2.3, [1.4, y0 + 3.05, D / 2 + 0.1], 0, '#ffffff', '#3c4043');
   // 风向标：一颗星
   k.cyl(0.04, 0.04, 1.8, '#d0d4de', [W / 2 - 0.6, y0 + H + 1.3, -D / 2 + 0.6], 6);
   k.add(new THREE.OctahedronGeometry(0.3), '#aee6ff', [W / 2 - 0.6, y0 + H + 2.4, -D / 2 + 0.6], null, [1, 1.5, 0.4], true);
@@ -439,7 +440,7 @@ function gothic(k: Kit) {
   k.door(1.3, 2.4, [0, y0, D / 2], 0, dark, gold);
   k.add(new THREE.BoxGeometry(1.13, 1.13, 0.16), gold, [0, y0 + 2.45, D / 2], [0, 0, Math.PI / 4]);
   k.medallion((g) => L.grokRing(g), 0.84, [0, y0 + H + 1.65, D / 2 + 0.08], 0, '#141016', gold);
-  k.sign('xAI', (g) => L.grokRing(g), 2.0, [0, y0 + 3.3, D / 2 + 0.2], 0, '#141016', '#e0b24c');
+  k.sign('Jazlyn Home', (g) => L.grokRing(g), 2.0, [0, y0 + 3.3, D / 2 + 0.2], 0, '#141016', '#e0b24c');
   // 高塔
   const tx = -W / 2 - 0.9, tz = D / 2 - 1.2;
   k.box(2.6, 9.6, 2.6, stone, [tx, y0 + 4.8, tz]);
@@ -459,14 +460,14 @@ function gothic(k: Kit) {
 }
 
 const STYLE: Record<string, { build: (k: Kit) => void; color: string; home: string }> = {
-  claude: { build: cottage, color: '#ff8a3c', home: '책방' },
-  gpt: { build: domeHouse, color: '#e9e4fb', home: '돔 하우스' },
-  deepseek: { build: lakeHouse, color: '#58b0ff', home: '호숫가 등대 집' },
-  glm: { build: shrine, color: '#cfd4e6', home: '네모난 집' },
-  kimi: { build: observatory, color: '#bfe0ff', home: '천문대' },
-  qwen: { build: pavilion, color: '#9a8cff', home: '누각' },
-  gemini: { build: studio, color: '#d59bff', home: '작업실' },
-  grok: { build: gothic, color: '#ffd23e', home: '첨탑 집' },
+  claude: { build: cottage, color: '#ff8a3c', home: 'Library' },
+  gpt: { build: domeHouse, color: '#e9e4fb', home: 'Dome' },
+  deepseek: { build: lakeHouse, color: '#58b0ff', home: 'Lighthouse' },
+  glm: { build: shrine, color: '#cfd4e6', home: 'Shrine' },
+  kimi: { build: observatory, color: '#bfe0ff', home: 'Observatory' },
+  qwen: { build: pavilion, color: '#9a8cff', home: 'Pavilion' },
+  gemini: { build: studio, color: '#d59bff', home: 'Studio' },
+  grok: { build: gothic, color: '#ffd23e', home: 'Spire' },
 };
 
 export interface HouseInfo { id: string; company: string; home: string; color: string; pos: THREE.Vector3; door: THREE.Vector3; chimney: THREE.Vector3 }

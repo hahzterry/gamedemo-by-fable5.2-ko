@@ -23,14 +23,14 @@ export const POI = {
  * 位置沿着一圈路分布，绕一圈大约十来分钟。
  */
 export const HOUSES = [
-  { id: 'claude', company: 'Anthropic', x: 30, z: 98, yaw: -2.28 },
-  { id: 'gpt', company: 'OpenAI', x: -46, z: -128, yaw: 1.57 },
-  { id: 'deepseek', company: 'DeepSeek', x: 61, z: 22, yaw: -0.3 },
-  { id: 'glm', company: '즈푸 Z.ai', x: -128, z: 20, yaw: 2.29 },
-  { id: 'kimi', company: 'Moonshot AI', x: 100, z: -72, yaw: -0.84 },
-  { id: 'qwen', company: '알리바바 클라우드 · 통이', x: 62, z: 150, yaw: -2.56 },
-  { id: 'gemini', company: 'Google', x: -22, z: 150, yaw: -3.01 },
-  { id: 'grok', company: 'xAI', x: -140, z: 96, yaw: 2.36 },
+  { id: 'claude', company: 'Amari Home', x: 30, z: 98, yaw: -2.28 },
+  { id: 'gpt', company: 'Kaiya Home', x: -46, z: -128, yaw: 1.57 },
+  { id: 'deepseek', company: 'Nyla Home', x: 61, z: 22, yaw: -0.3 },
+  { id: 'glm', company: 'Nyx Home', x: -128, z: 20, yaw: 2.29 },
+  { id: 'kimi', company: 'Saniyah Home', x: 100, z: -72, yaw: -0.84 },
+  { id: 'qwen', company: 'Zuri Home', x: 62, z: 150, yaw: -2.56 },
+  { id: 'gemini', company: 'Nova Home', x: -22, z: 150, yaw: -3.01 },
+  { id: 'grok', company: 'Jazlyn Home', x: -140, z: 96, yaw: 2.36 },
 ] as const;
 
 /** 三块插在地里的巨型显卡。yaw 是风扇朝哪边 */

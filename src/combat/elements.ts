@@ -11,13 +11,13 @@ export interface ElemInfo {
 }
 
 export const ELEM: Record<Elem, ElemInfo> = {
-  phys: { name: '무', color: '#e8e8e8', mark: '', markDesc: '', burst: '', burstDesc: '' },
-  blaze: { name: '화염', color: '#ff7a2e', mark: '화상', markDesc: '지속적으로 화염 피해를 받습니다', burst: '폭연', burstDesc: '대상 위치에서 폭발해 주변 적에게 번집니다', dot: 0.22 },
-  tide: { name: '물결', color: '#3fa6ff', mark: '젖음', markDesc: '공격력 20% 감소', burst: '밀물', burstDesc: '주변 적을 밀쳐내고 현재 캐릭터의 생명력을 회복합니다', weaken: 0.2 },
-  frost: { name: '서리', color: '#a8e4ff', mark: '둔화', markDesc: '이동과 공격이 느려집니다', burst: '빙결', burstDesc: '대상을 잠시 얼려 버립니다', slow: 0.4 },
-  volt: { name: '번개', color: '#ffd23e', mark: '감전', markDesc: '지속적으로 약간의 번개 피해를 받습니다', burst: '연쇄', burstDesc: '번개가 근처 적 사이를 튑니다', dot: 0.12 },
-  gale: { name: '질풍', color: '#7df0c8', mark: '균형 상실', markDesc: '방어력 25% 감소', burst: '소용돌이', burstDesc: '주변 적을 한곳으로 끌어모읍니다', defDown: 0.25 },
-  astral: { name: '별', color: '#d59bff', mark: '별일식', markDesc: '받는 피해 10% 증가', burst: '별폭발', burstDesc: '단일 대상에 큰 피해를 주고 원소 에너지를 회복합니다', vuln: 0.1 },
-  shade: { name: '어둠', color: '#7a6cff', mark: '악몽', markDesc: '받는 피해 15% 증가', burst: '꿈 침식', burstDesc: '대상을 잠재우고 다음 공격의 피해가 두 배가 됩니다', vuln: 0.15 },
-  radiance: { name: '빛', color: '#fff3b8', mark: '노광', markDesc: '방어력 15% 감소', burst: '광휘', burstDesc: '범위 피해를 주고 파티 전체의 공격력을 높입니다', defDown: 0.15 },
+  phys: { name: 'Physical', color: '#e8e8e8', mark: '', markDesc: '', burst: '', burstDesc: '' },
+  blaze: { name: 'Fire', color: '#ff7a2e', mark: 'Burn', markDesc: 'Deals fire damage over time', burst: 'Flare', burstDesc: 'Explodes at the target and spreads to nearby enemies', dot: 0.22 },
+  tide: { name: 'Water', color: '#3fa6ff', mark: 'Soaked', markDesc: 'Attack reduced by 20%', burst: 'Surge', burstDesc: 'Knocks enemies back and heals the active hero', weaken: 0.2 },
+  frost: { name: 'Frost', color: '#a8e4ff', mark: 'Slow', markDesc: 'Slows movement and attacks', burst: 'Freeze', burstDesc: 'Briefly freezes the target', slow: 0.4 },
+  volt: { name: 'Lightning', color: '#ffd23e', mark: 'Shock', markDesc: 'Deals lightning damage over time', burst: 'Chain', burstDesc: 'Lightning jumps between nearby enemies', dot: 0.12 },
+  gale: { name: 'Wind', color: '#7df0c8', mark: 'Off balance', markDesc: 'Defense reduced by 25%', burst: 'Vortex', burstDesc: 'Pulls nearby enemies together', defDown: 0.25 },
+  astral: { name: 'Astral', color: '#d59bff', mark: 'Eclipse', markDesc: 'Damage taken increased by 10%', burst: 'Starburst', burstDesc: 'Deals heavy single-target damage and restores energy', vuln: 0.1 },
+  shade: { name: 'Shadow', color: '#7a6cff', mark: 'Nightmare', markDesc: 'Damage taken increased by 15%', burst: 'Dream Rift', burstDesc: 'Puts the target to sleep and doubles the next hit', vuln: 0.15 },
+  radiance: { name: 'Light', color: '#fff3b8', mark: 'Exposed', markDesc: 'Defense reduced by 15%', burst: 'Radiance', burstDesc: 'Deals area damage and boosts party attack', defDown: 0.15 },
 };

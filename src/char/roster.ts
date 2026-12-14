@@ -36,6 +36,30 @@ function glider(b: Builder, c1: Col, c2: Col) {
   b.add(m, new THREE.BoxGeometry(0.05, 0.42, 0.02), '#5a4a3c', 'cloth', [0, -0.08, 0]);
   m.visible = false;
 }
+// Original coiled, braided and loc-inspired silhouettes, built as rigid head geometry.
+function texturedHair(b: Builder, h: HairCol, style: number) {
+  hairCap(b, h);
+  const puff = (x: number, y: number, z: number, r: number, n: number) => {
+    for (let j = 0; j < n; j++) {
+      const a = j * 2.399963, t = (j + 0.5) / n, u = Math.sqrt(1 - (2*t-1)**2);
+      b.add('head', new THREE.SphereGeometry(r * 0.34, 7, 5), j % 5 === 0 ? h.c1 : h.c0, 'hair', [x + r*u*Math.cos(a), y + r*(2*t-1), z + r*u*Math.sin(a)]);
+    }
+  };
+  if (style === 0 || style === 4 || style === 6) {
+    puff(0, HC.y + RC*0.55, -0.018, RC*(style === 4 ? 1.03 : 1.2), 90);
+    if (style === 6) for (const side of [-1,1]) puff(side*RC*0.95, HC.y+RC*0.9, -0.035, RC*0.58, 32);
+  } else {
+    const count = style === 2 ? 18 : 12;
+    for (let j=0;j<count;j++) {
+      const a = 0.7 + j/(count-1)*(Math.PI*2-1.4), x = Math.sin(a)*RC, z = Math.cos(a)*RC;
+      const len = style === 3 ? 0.20 : style === 7 ? 0.34 : 0.46;
+      const points = Array.from({length: 15}, (_,k) => { const t=k/14; return new Vec(x*(1+0.15*t)+0.009*Math.sin(k*2), HC.y+RC*0.5-len*t, z-0.015+0.009*Math.cos(k*2)); });
+      b.add('head', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, style===2 ? 0.012 : 0.018, 6, false), j%4===0?h.c1:h.c0, 'hair');
+    }
+    if (style === 5) puff(0, HC.y+RC*1.05, -0.045, RC*0.7, 42);
+  }
+}
+
 const C = (h: Col) => new THREE.Color(h);
 /** 下摆花边：上下两道细线，中间一排菱形。返回 true 的位置画花边色。n 是一圈有多少个菱形。 */
 const hem = (phi: number, v: number, v0: number, v1: number, n: number) => {
@@ -57,12 +81,13 @@ const near = (p: number, c: number, hw: number) => Math.abs(Math.atan2(Math.sin(
 
 // ============ Claude娘：橙色长发、米白长裙、黑色腰封、太阳花饰、手持书 ============
 function claude() {
-  const b = start(), H: HairCol = { c0: '#ee6f2a', c1: '#f9a65c' };
-  const cream = '#f7f0e3', black = '#2a2228', orange = '#e7642a', gold = '#d9a441', skin = '#ffe8da';
+  const b = start(), H: HairCol = { c0: '#261915', c1: '#a65a32' };
+  const cream = '#f7f0e3', black = '#2a2228', orange = '#e7642a', gold = '#d9a441', skin = '#8c5035';
   body(b, {
-    skin, face: { skin, iris: ['#8a4810', '#e8922e', '#ffd9a0'], pupil: '#5a2c08', lash: '#4a2a1c', brow: '#c0621e', mouth: 'flat', tilt: 0.03, eyeH: 0.228, lid: 0.07, lip: '#e58a86' }, head: { jaw: 0.43, cheek: 0.05, len: 1.07 },
+    skin, face: { skin, iris: ['#8a4810', '#e8922e', '#ffd9a0'], pupil: '#5a2c08', lash: '#4a2a1c', brow: '#c0621e', mouth: 'flat', tilt: 0.03, eyeH: 0.228, lid: 0.07, lip: '#975a58' }, head: { jaw: 0.43, cheek: 0.05, len: 1.07 },
     chest: cream, belly: black, pelvis: cream, upperArm: cream, foreArm: cream, thigh: cream, shin: cream, shoe: '#f4ede0', sole: '#c9a47a', heel: 0.05, neckBand: cream, boot: 0.17,
   });
+  texturedHair(b, H, 0);
   capelet(b, 0.17, cream, gold);
   bow(b, 'chest', [0, 0.192, 0.074], [0.15, 0, 0], 0.085, 0.04, black);
   // 黑色领巾：上宽下尖
@@ -92,12 +117,6 @@ function claude() {
     pin(b, bone, [[new THREE.ConeGeometry(0.014, 0.085, 6).rotateX(Math.PI).translate(0, -0.075, 0), gold]], [p[0] * 1.06, p[1], p[2] * 1.06], [0, phi, 0]);
     b.decal('hips', 'claudeFlower', claudeFlower, 0.1, [p[0] * 1.12, p[1], p[2] * 1.12], [-0.3, phi, 0], bone);
   }
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7 });
-  sideLocks(b, H, { len: -0.44, wave: 0.02 });
-  backHair(b, H, { len: -1.06, n: 15, wave: 0.045, flare: 0.2, fan: 0.75, curl: 0.03, freq: 10 });
   b.add('head', new THREE.CylinderGeometry(0.034, 0.034, 0.008, 14).rotateX(Math.PI / 2), orange, 'cloth', [0.104, 0.2, 0.05], [0, 1.0, 0]);
   b.decal('head', 'claudeFlower', claudeFlower, 0.125, [0.11, 0.2, 0.056], [0, 1.0, -0.25]);
   for (const dz of [0, 0.02]) b.add('head', strand([new Vec(0.118, 0.17, 0.03 + dz), new Vec(0.132, 0.1, 0.01 + dz), new Vec(0.128, 0.03, 0.0 + dz)], { w: 0.016, c0: black, flat: true, taper: 8, tipW: 0.8, up: new Vec(1, 0, 0) }));
@@ -111,12 +130,13 @@ function claude() {
 
 // ============ GPT娘：白发白龙，龙角、龙翼、龙尾，白色长裙 ============
 function gpt() {
-  const b = start(), H: HairCol = { c0: '#f5f3fc', c1: '#dcd6f5' };
-  const white = '#fbfaff', lav = '#cbc3ee', silver = '#b8b5cf', skin = '#fff0ea';
+  const b = start(), H: HairCol = { c0: '#32201e', c1: '#b77850' };
+  const white = '#fbfaff', lav = '#cbc3ee', silver = '#b8b5cf', skin = '#b77750';
   body(b, {
-    skin, face: { skin, iris: ['#6464b4', '#a6a6f2', '#e8e8ff'], pupil: '#3c3c80', lash: '#5a5a7c', brow: '#c9c9de', mouth: 'flat', blush: 'rgba(255,150,170,0.34)', tilt: 0.02, lid: 0.1, lowerLash: 2, lip: '#e79bb0' }, head: { jaw: 0.47, cheek: 0.035, len: 1.1 },
+    skin, face: { skin, iris: ['#6464b4', '#a6a6f2', '#e8e8ff'], pupil: '#3c3c80', lash: '#5a5a7c', brow: '#c9c9de', mouth: 'flat', blush: 'rgba(255,150,170,0.34)', tilt: 0.02, lid: 0.1, lowerLash: 2, lip: '#975a58' }, head: { jaw: 0.47, cheek: 0.035, len: 1.1 },
     chest: white, belly: white, pelvis: white, upperArm: null, foreArm: white, thigh: null, shin: null, shoe: white, sole: silver, heel: 0.06, neckBand: white, bare: true,
   });
+  texturedHair(b, H, 1);
   for (const [y, z] of [[0.17, 0.088], [0.125, 0.098], [0.085, 0.1]]) b.add('chest', new THREE.OctahedronGeometry(0.012).scale(0.7, 1.3, 0.5), lav, 'glow', [0, y, z]);
   for (const n of ['L', 'R'] as const) b.add(`arm${n}`, new THREE.TorusGeometry(0.041, 0.008, 5, 14).rotateX(Math.PI / 2), silver, 'cloth', [0, -0.13, 0]);
   sleeve(b, 'arm', [[0.041, 0.13], [0.044, 0.24]], white);
@@ -143,13 +163,6 @@ function gpt() {
       bones: 3, rows: 26, cols: 18, spring: { grav: 1.1, stiff: 1.6 },
       col: (u, v, o) => o.set(white).lerp(C(lav), v * 0.45 + (u > 0.9 || u < 0.08 || v > 0.94 ? 0.5 : 0)),
     });
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7, sweep: 0.1 });
-  sideLocks(b, H, { len: -0.48, wave: 0.028 });
-  backHair(b, H, { len: -0.94, n: 14, wave: 0.045, flare: 0.17, fan: 0.72, spread: 1.7, curl: 0.025 });
-  ahoge(b, H);
   horns(b, '#eeeafc', '#b9aee6');
   elfEars(b, skin);
   b.decal('head', 'gptKnot', (g) => gptKnot(g), 0.085, [0.113, 0.165, 0.052], [0, 1.1, 0]);
@@ -179,12 +192,13 @@ function gpt() {
 
 // ============ DeepSeek娘：深蓝渐变长卷发、鲸鳍耳、鲸尾、女仆装 ============
 function deepseek() {
-  const b = start(), H: HairCol = { c0: '#27398f', c1: '#62b6f0' };
-  const navy = '#252b60', white = '#ffffff', blue = '#3f66cc', gold = '#d8b56a', skin = '#ffeee6';
+  const b = start(), H: HairCol = { c0: '#17141d', c1: '#345d89' };
+  const navy = '#252b60', white = '#ffffff', blue = '#3f66cc', gold = '#d8b56a', skin = '#603b2d';
   body(b, {
-    skin, face: { skin, iris: ['#1a3a9a', '#3a7ae8', '#a8d8ff'], pupil: '#0e2060', lash: '#16204a', brow: '#27398f', mouth: 'smile', tilt: -0.02, eyeH: 0.25, lip: '#f08e98' }, head: { jaw: 0.37, cheek: 0.072, len: 1.02 },
+    skin, face: { skin, iris: ['#1a3a9a', '#3a7ae8', '#a8d8ff'], pupil: '#0e2060', lash: '#16204a', brow: '#27398f', mouth: 'smile', tilt: -0.02, eyeH: 0.25, lip: '#975a58' }, head: { jaw: 0.37, cheek: 0.072, len: 1.02 },
     chest: white, belly: navy, pelvis: navy, upperArm: null, foreArm: navy, thigh: white, shin: white, shoe: navy, heel: 0.045, neckBand: white, bare: true,
   });
+  texturedHair(b, H, 2);
   bow(b, 'chest', [0, 0.19, 0.076], [0.15, 0, 0], 0.1, 0.045, '#1c2048');
   b.add('chest', new THREE.SphereGeometry(0.012, 8, 6), '#7fd0ff', 'glow', [0, 0.19, 0.09]);
   for (let i = 0; i < 3; i++) b.add('chest', new THREE.SphereGeometry(0.007, 6, 5), navy, 'cloth', [0, 0.13 - i * 0.035, 0.097]);
@@ -202,13 +216,6 @@ function deepseek() {
   b.decal('hips', 'whale', (g) => whale(g), 0.14, onSk(sk, 0.2, 0.52, 0.078), [-0.22, 0.2, 0], chainAt(sk, 0.2)[1]);
   bow(b, 'spine', [0, 0.03, -0.095], [0, 0, 0], 0.23, 0.12, white);
   for (const s of [1, -1]) b.add('hips', strand([new Vec(0, 0.1, -0.1), new Vec(s * 0.05, -0.05, -0.16), new Vec(s * 0.075, -0.24, -0.2)], { w: 0.04, c0: white, flat: true, taper: 6, tipW: 0.7, up: new Vec(0, 0, -1) }));
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7 });
-  sideLocks(b, H, { len: -0.4, wave: 0.03 });
-  backHair(b, H, { len: -0.82, n: 15, wave: 0.06, flare: 0.26, spread: 1.9, fan: 0.85, curl: 0.04, freq: 11 });
-  ahoge(b, H, true);
   maidBand(b, white, navy);
   animalEars(b, 'fin', '#232a5e', '#f2f5ff');
   bow(b, 'head', [0.108, 0.168, 0.05], [0, 1.0, 0.3], 0.06, 0.03, '#3d8fe0');
@@ -224,12 +231,13 @@ function deepseek() {
 
 // ============ GLM娘：黑长直、大狐耳、黑白狐尾、眼罩发箍、黑白长裙 ============
 function glm() {
-  const b = start(), H: HairCol = { c0: '#1b1b24', c1: '#27397e' };
-  const white = '#f6f6f9', black = '#1b1b21', gray = '#8d8d9b', gem = '#3d6dff', skin = '#fff0ea';
+  const b = start(), H: HairCol = { c0: '#1d1725', c1: '#714c9b' };
+  const white = '#f6f6f9', black = '#1b1b21', gray = '#8d8d9b', gem = '#3d6dff', skin = '#75442f';
   body(b, {
-    skin, face: { skin, iris: ['#34343f', '#77778a', '#c9c9d9'], pupil: '#15151c', lash: '#101018', brow: '#1e1e28', mouth: 'smile', tilt: 0, lid: 0.17, lip: '#e58c96' }, head: { jaw: 0.41, cheek: 0.056, len: 1.05 },
+    skin, face: { skin, iris: ['#34343f', '#77778a', '#c9c9d9'], pupil: '#15151c', lash: '#101018', brow: '#1e1e28', mouth: 'smile', tilt: 0, lid: 0.17, lip: '#975a58' }, head: { jaw: 0.41, cheek: 0.056, len: 1.05 },
     chest: white, belly: black, pelvis: black, upperArm: white, foreArm: white, thigh: white, shin: white, shoe: white, sole: black, heel: 0.05, neckBand: white, boot: 0.15,
   });
+  texturedHair(b, H, 3);
   b.add('chest', skirtGeo({ y: 0.246, len: 0.03, r0: 0.036, r1: 0.052, zs: 1, pleats: 10, pleatAmp: 0.2, rows: 2, cols: 30, col: (_p, _v, o) => o.set(white) }));
   bow(b, 'chest', [0, 0.19, 0.076], [0.15, 0, 0], 0.115, 0.05, black);
   b.decal('chest', 'zDiamond', (g) => zBadge(g, true), 0.058, [0, 0.19, 0.1], [-0.15, 0, 0]);
@@ -254,12 +262,6 @@ function glm() {
   bow(b, 'spine', [0, 0.03, -0.092], [0, 0, 0], 0.24, 0.11, black);
   b.decal('spine', 'zDiamond', (g) => zBadge(g, true), 0.06, [0, 0.03, -0.128], [0, Math.PI, 0]);
   for (const [n, sd] of [['L', 1], ['R', -1]] as const) b.decal(`arm${n}`, 'zDiamond', (g) => zBadge(g, true), 0.06, [sd * 0.074, -0.085, 0.008], [0, sd * 1.5708, 0]);
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 11, hime: true, w: 0.03, spread: 1.0 });
-  sideLocks(b, H, { len: -0.2, hime: true, w: 0.034 });
-  backHair(b, H, { len: -1.1, n: 15, wave: 0, flare: 0.08, spread: 1.7, fan: 0.5 });
   maidBand(b, white, black);
   animalEars(b, 'fox', '#17171d', '#f4f4f8');
   b.add('head', ell(0.075, 0.03, 0.02), black, 'cloth', [0, HC.y + RC * 0.62, RC * 0.82], [-0.75, 0, 0]);
@@ -280,12 +282,13 @@ function glm() {
 
 // ============ Kimi娘：银白长卷发、月亮发饰、星空披风、长笛 ============
 function kimi() {
-  const b = start(), H: HairCol = { c0: '#f0f1fc', c1: '#c3d4fa' };
-  const navy = '#272b68', white = '#fbfbff', silver = '#c9cbe2', skin = '#fff1ec';
+  const b = start(), H: HairCol = { c0: '#3b241e', c1: '#d2a16b' };
+  const navy = '#272b68', white = '#fbfbff', silver = '#c9cbe2', skin = '#a56745';
   body(b, {
-    skin, face: { skin, iris: ['#5a6aa2', '#9cb2e4', '#e2edff'], pupil: '#343e70', lash: '#4a4a6c', brow: '#bcc0da', mouth: 'flat', tilt: -0.03, eyeH: 0.246, sparkle: 'moon', lowerLash: 2, lip: '#ec9aa8' }, head: { jaw: 0.39, cheek: 0.062, len: 1.03 },
+    skin, face: { skin, iris: ['#5a6aa2', '#9cb2e4', '#e2edff'], pupil: '#343e70', lash: '#4a4a6c', brow: '#bcc0da', mouth: 'flat', tilt: -0.03, eyeH: 0.246, sparkle: 'moon', lowerLash: 2, lip: '#975a58' }, head: { jaw: 0.39, cheek: 0.062, len: 1.03 },
     chest: white, belly: navy, pelvis: white, upperArm: white, foreArm: white, thigh: white, shin: white, shoe: navy, heel: 0.055, neckBand: white,
   });
+  texturedHair(b, H, 4);
   b.add('chest', skirtGeo({ y: 0.246, len: 0.03, r0: 0.036, r1: 0.052, zs: 1, pleats: 10, pleatAmp: 0.2, rows: 2, cols: 30, col: (_p, _v, o) => o.set(white) }));
   bow(b, 'chest', [0, 0.19, 0.076], [0.15, 0, 0], 0.09, 0.042, navy);
   b.decal('chest', 'kRound', (g) => kBadge(g, true), 0.046, [0, 0.19, 0.102], [-0.15, 0, 0]);
@@ -310,12 +313,6 @@ function kimi() {
   pin(b, chainAt(sk, 0.42)[0], [[new THREE.BoxGeometry(0.075, 0.095, 0.022), navy]], onSk(sk, 0.42, 0.3, 0.03), [0, 0.42, 0]);
   for (const phi of [-2.2, -1.2, 1.5, 2.6]) b.decal('hips', 'moonStars', moonStars, 0.16, onSk(sk, phi, 0.55, 0.03), [-0.25, phi, 0], chainAt(sk, phi)[1]);
   b.decal('hips', 'k', (g) => kBadge(g), 0.085, onSk(sk, 0.42, 0.3, 0.046), [-0.3, 0.42, 0], chainAt(sk, 0.42)[0]);
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7, sweep: 0.1 });
-  sideLocks(b, H, { len: -0.5, wave: 0.035 });
-  backHair(b, H, { len: -1.1, n: 15, wave: 0.07, flare: 0.3, spread: 1.9, fan: 0.9, curl: 0.05, freq: 12 });
   maidBand(b, white, navy);
   b.add('head', new THREE.TorusGeometry(0.03, 0.007, 5, 14, 3.6).rotateZ(1.1), silver, 'cloth', [0.1, 0.215, 0.05], [0, 0.9, 0]);
   b.decal('head', 'prism', prism, 0.11, [0.13, 0.196, 0.044], [0, 0.9, 0]);
@@ -331,12 +328,13 @@ function kimi() {
 
 // ============ Qwen娘：紫蓝长卷发加侧辫、小帽、深蓝披肩、紫色长裙、折扇 ============
 function qwen() {
-  const b = start(), H: HairCol = { c0: '#7a72e2', c1: '#a092f4' };
-  const navy = '#2f2a7a', purple = '#6358d0', white = '#faf7ff', gold = '#d6b46c', skin = '#fff0e8';
+  const b = start(), H: HairCol = { c0: '#201817', c1: '#8d65d1' };
+  const navy = '#2f2a7a', purple = '#6358d0', white = '#faf7ff', gold = '#d6b46c', skin = '#512e25';
   body(b, {
-    skin, face: { skin, iris: ['#3a2a9a', '#6a5ae0', '#c4bcff'], pupil: '#22186a', lash: '#2a2060', brow: '#6a5ed0', mouth: 'smile', tilt: 0.02, eyeH: 0.24, lowerLash: 2, blush: 'rgba(255,170,110,0.5)', lip: '#e88c9c' }, head: { jaw: 0.44, cheek: 0.048, len: 1.08 },
+    skin, face: { skin, iris: ['#3a2a9a', '#6a5ae0', '#c4bcff'], pupil: '#22186a', lash: '#2a2060', brow: '#6a5ed0', mouth: 'smile', tilt: 0.02, eyeH: 0.24, lowerLash: 2, blush: 'rgba(255,170,110,0.5)', lip: '#975a58' }, head: { jaw: 0.44, cheek: 0.048, len: 1.08 },
     chest: white, belly: purple, pelvis: purple, upperArm: white, foreArm: white, thigh: null, shin: null, shoe: '#4a40b0', sole: gold, heel: 0.06, neckBand: white,
   });
+  texturedHair(b, H, 5);
   b.add('chest', new THREE.TorusGeometry(0.035, 0.004, 4, 16).rotateX(Math.PI / 2), gold, 'cloth', [0, 0.25, 0]);
   for (let i = 0; i < 3; i++) b.add('chest', ell(0.016, 0.006, 0.006), gold, 'cloth', [0, 0.17 - i * 0.04, 0.09 + (i === 1 ? 0.006 : 0)]);
   b.add('chest', new THREE.TorusGeometry(0.016, 0.005, 5, 14), gold, 'cloth', [0, 0.14, 0.098]);
@@ -357,13 +355,6 @@ function qwen() {
     bones: 3, rows: 44, cols: 72, col: (u, v, o) => o.set(v > 0.975 || u < 0.03 || u > 0.97 || meander(u, (v - 0.8) / 0.15, 26) ? gold : navy),
   });
   tassel(b, 'spine', [0.03, 0.0, 0.085], 0.11, '#7a6ee6', gold);
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7, sweep: 0.24 });
-  sideLocks(b, H, { len: -0.36, wave: 0.026 });
-  braid(b, H, 1);
-  backHair(b, H, { len: -1.02, n: 15, wave: 0.055, flare: 0.24, spread: 1.9, fan: 0.8, curl: 0.03 });
   // 小帽：斜戴在头顶右侧
   const hat: V3 = [-0.06, HC.y + RC * 0.93, 0.02], hr: V3 = [0.2, 0, 0.42];
   b.add('head', new THREE.CylinderGeometry(0.058, 0.062, 0.04, 16), navy, 'cloth', hat, hr);
@@ -384,12 +375,13 @@ function qwen() {
 
 // ============ Gemini娘：蓝紫渐变长发、双丸子、猫耳猫尾、异色瞳、星星饰品 ============
 function gemini() {
-  const b = start(), H: HairCol = { c0: '#5b7af2', c1: '#dc82f2' };
-  const navy = '#2b2b68', white = '#fbf9ff', purple = '#8b5ef2', gold = '#e3c16f', skin = '#ffeee4';
+  const b = start(), H: HairCol = { c0: '#302039', c1: '#c45e9c' };
+  const navy = '#2b2b68', white = '#fbf9ff', purple = '#8b5ef2', gold = '#e3c16f', skin = '#986044';
   body(b, {
     skin, face: { skin, iris: ['#a86a10', '#f2c232', '#fff2a8'], irisR: ['#a01848', '#f04a7a', '#ffb4cc'], pupil: '#40204a', lash: '#3a2a6c', brow: '#5b62d8', mouth: 'cat', tilt: 0.12, pupilShape: 'slit', sparkle: 'star' }, head: { jaw: 0.43, cheek: 0.076, len: 1.0, chin: 0.12 },
     chest: navy, belly: null, pelvis: navy, upperArm: null, foreArm: white, thigh: null, shin: null, shoe: navy, sole: purple, heel: 0, neckBand: navy, bare: true,
   });
+  texturedHair(b, H, 6);
   b.decal('chest', 'geminiStar', geminiStar, 0.08, [0, 0.14, 0.106], [-0.1, 0, 0]);
   for (const s of [-1, 1]) b.add('chest', new THREE.BoxGeometry(0.045, 0.1, 0.01), white, 'cloth', [s * 0.055, 0.06, 0.078], [-0.1, s * 0.4, s * 0.25]);
   b.add('chest', new THREE.TorusGeometry(0.1, 0.012, 5, 24).rotateX(Math.PI / 2).scale(1, 1, 0.76), purple, 'cloth', [0, -0.02, 0]);
@@ -415,13 +407,6 @@ function gemini() {
     });
     onBone(b, 'hips', ch[1][2], xf(star4(0.045), [s * 0.3, -0.76, -0.2]), '#c8a6ff');
   }
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7, sweep: 0.16 });
-  sideLocks(b, H, { len: -0.4, wave: 0.03 });
-  backHair(b, H, { len: -1.04, n: 15, wave: 0.065, flare: 0.3, spread: 1.9, fan: 0.9, curl: 0.05 });
-  ahoge(b, H);
   for (const s of [-1, 1]) b.add('head', ell(0.045, 0.042, 0.045), H.c0, 'hair', [s * 0.1, 0.215, -0.045]);
   animalEars(b, 'cat', '#5560e0', '#ffb0c8');
   b.decal('head', 'geminiStar', geminiStar, 0.135, [0.104, 0.2, 0.066], [0, 0.9, 0.3]);
@@ -438,12 +423,13 @@ function gemini() {
 
 // ============ Grok娘：金色双马尾、小皇冠、黑金哥特长裙、X 形巨斧 ============
 function grok() {
-  const b = start(), H: HairCol = { c0: '#f2d27c', c1: '#f8e4a6' };
-  const black = '#1f1b20', red = '#9c1f2c', gold = '#d4a84a', white = '#ffffff', skin = '#ffeee4';
+  const b = start(), H: HairCol = { c0: '#291a15', c1: '#b46c39' };
+  const black = '#1f1b20', red = '#9c1f2c', gold = '#d4a84a', white = '#ffffff', skin = '#70432e';
   body(b, {
     skin, face: { skin, iris: ['#1a3ac0', '#3a8aff', '#b4e2ff'], pupil: '#0c1e70', lash: '#5a3c14', brow: '#cfa23a', mouth: 'fang', tilt: 0.16, pupilShape: 'slit' }, head: { jaw: 0.48, cheek: 0.066, len: 1.04, chin: 0.1 },
     chest: black, belly: black, pelvis: black, upperArm: null, foreArm: black, thigh: '#3a2c30', shin: '#3a2c30', shoe: black, sole: gold, heel: 0.065, neckBand: black, bare: true,
   });
+  texturedHair(b, H, 7);
   b.add('chest', new THREE.LatheGeometry([new THREE.Vector2(0.05, 0.2), new THREE.Vector2(0.088, 0.27), new THREE.Vector2(0.104, 0.305)], 16, 0.75, Math.PI * 2 - 1.5), black);
   b.add('chest', new THREE.LatheGeometry([new THREE.Vector2(0.047, 0.2), new THREE.Vector2(0.084, 0.27), new THREE.Vector2(0.099, 0.303)], 16, 0.75, Math.PI * 2 - 1.5), red);
   bow(b, 'chest', [0, 0.2, 0.07], [0.15, 0, 0], 0.085, 0.04, black);
@@ -463,13 +449,6 @@ function grok() {
   skirtLayer(b, sk, { y: 0.075, len: 0.82, r0: 0.11, r1: 0.47, pleats: 9, pleatAmp: 0.05, ...DENSE, lenFn: (p) => hilo(p) * (0.9 + 0.1 * Math.abs(Math.sin(p * 2))), col: (p, v, o) => o.set(v > 0.965 || hem(p, v, 0.8, 0.93, 22) ? gold : black) });
   b.decal('hips', 'grokRing', (g) => grokRing(g), 0.13, onSk(sk, 0.9, 0.23, 0.08), [-0.5, 0.9, 0], chainAt(sk, 0.9)[0]);
   bow(b, 'spine', [0, 0.03, -0.09], [0, 0, 0], 0.22, 0.1, black);
-  hairCap(b, H);
-  sideHair(b, H);
-  capFlow(b, H);
-  bangs(b, H, { n: 7, sweep: 0.12 });
-  sideLocks(b, H, { len: -0.24, wave: 0.02 });
-  twinTails(b, H, 0.92, 0.06);
-  ahoge(b, H);
   elfEars(b, skin);
   const cy = HC.y + RC * 0.97;
   b.add('head', new THREE.CylinderGeometry(0.038, 0.034, 0.03, 10, 1, true), '#2a242c', 'cloth', [0, cy + 0.012, 0.03]);

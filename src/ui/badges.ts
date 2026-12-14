@@ -25,7 +25,7 @@ export function houseBadge(id: string) {
     g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1, 0, 7); g.clip();
     g.fillStyle = b.bg; g.fillRect(0, 0, S, S);
     g.translate(S / 2, S / 2); g.scale(S * b.k, S * b.k);
-    b.draw(g);
+    g.fillStyle = '#e9bd76'; g.font = 'bold .45px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(({claude:'A',gpt:'K',deepseek:'N',glm:'X',kimi:'S',qwen:'Z',gemini:'V',grok:'J'} as Record<string,string>)[id] ?? '?',0,0);
     cache.set(id, cv);
   }
   return cv;

@@ -29,15 +29,15 @@ test('敌人特写和头像', async ({ page }) => {
   await page.addInitScript(() => { localStorage.removeItem('xingjin.save'); localStorage.setItem('xingjin.quality', 'high'); });
   await page.goto('/?nolock&manual');
   await page.waitForFunction(() => (window as any).game, null, { timeout: 60_000 });
-  await page.getByRole('button', { name: '시작하기' }).click();
+  await page.getByRole('button', { name: 'Play now' }).click();
 
   await test.step('头像是设定图里裁出来的图片', async () => {
     const imgs = page.locator('#party .av img');
     await expect(imgs).toHaveCount(8);
     await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('#party .av img')].every((i) => i.complete));
     const info = await imgs.evaluateAll((els) => els.map((e) => ({ src: (e as HTMLImageElement).src.split('/').slice(-2).join('/'), w: (e as HTMLImageElement).naturalWidth })));
-    expect(info.map((i) => i.src)).toEqual(['claude', 'gpt', 'deepseek', 'glm', 'kimi', 'qwen', 'gemini', 'grok'].map((i) => `avatars/${i}.png`));
-    for (const i of info) expect(i.w, `${i.src} 应加载成功`).toBe(192);
+    expect(info.map((i) => i.src)).toEqual(['claude', 'gpt', 'deepseek', 'glm', 'kimi', 'qwen', 'gemini', 'grok'].map((i) => `avatars/${i}.svg`));
+    for (const i of info) expect(i.w, `${i.src} 应加载成功`).toBe(128);
     await page.evaluate(() => (window as any).game.step(2));
     await page.locator('#party').screenshot({ path: `${DIR}/avatars-party.png` });
     await page.keyboard.press('c');
@@ -51,7 +51,7 @@ test('敌人特写和头像', async ({ page }) => {
 
   await test.step('三种敌人的名字', async () => {
     const names = await page.evaluate(() => [...new Set((window as any).game.enemies.list.map((e: any) => e.def.name as string))].sort());
-    expect(names).toEqual(['글리치 병사', '거대 문서 골렘 · 망각의 문의 수호자', '전자 바이러스'].sort());
+    expect(names).toEqual(['Glitch Soldier', 'Archive Golem · Guardian of Oblivion Gate', 'Virus Wisp'].sort());
   });
 
   await test.step('拍特写', async () => {
